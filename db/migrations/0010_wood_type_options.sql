@@ -4,14 +4,14 @@
 -- Idempotent: safe to run on every production build, after 0008, which
 -- would otherwise put the previous names and prices back.
 -- Existing ids stay so past orders and baskets still resolve:
---   fully-seasoned-pickup-load  → fully seasoned pickup, softwood, £150
---   fully-seasoned-bulk-bag     → fully seasoned bulk bag, hardwood, £130
+--   fully-seasoned-pickup-load  → fully seasoned pickup, softwood, £170
+--   fully-seasoned-bulk-bag     → fully seasoned bulk bag, hardwood, £135
 
 UPDATE "products" SET
   "name" = 'Fully Seasoned Pickup Load — Softwood',
   "short_description" = 'L200 pickup bed full of fully seasoned softwood logs. This is a loose load, not bagged. The load is stacked when delivered.',
   "unit_label" = 'per load',
-  "price_pence" = 15000,
+  "price_pence" = 17000,
   "sort_order" = 1,
   "active" = true,
   "updated_at" = now()
@@ -24,7 +24,7 @@ VALUES (
   'L200 pickup bed full of fully seasoned hardwood logs. This is a loose load, not bagged. The load is stacked when delivered.',
   'per load',
   NULL,
-  18000,
+  19000,
   '/images/pickup-load.jpg',
   'firewood',
   'red',
@@ -49,7 +49,7 @@ VALUES (
   'Fully seasoned softwood logs supplied in a bulk bag, for a wood burner, fireplace or fire pit.',
   'per bag',
   NULL,
-  11000,
+  11500,
   '/images/bulk-bag-of-logs.jpg',
   'firewood',
   'green',
@@ -71,7 +71,7 @@ UPDATE "products" SET
   "name" = 'Fully Seasoned Bulk Bag — Hardwood',
   "short_description" = 'Fully seasoned hardwood logs supplied in a bulk bag, for a wood burner, fireplace or fire pit.',
   "unit_label" = 'per bag',
-  "price_pence" = 13000,
+  "price_pence" = 13500,
   "sort_order" = 4,
   "active" = true,
   "updated_at" = now()

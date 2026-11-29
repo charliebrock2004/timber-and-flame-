@@ -11,16 +11,16 @@ test("database holds the nine current products, fully seasoned options first", a
     "select id, name, price_pence, size_label, active from products where active order by sort_order",
   );
   expect(rows).toEqual([
-    { id: "fully-seasoned-pickup-load", name: "Fully Seasoned Pickup Load — Softwood", price_pence: 15000, size_label: null, active: true },
+    { id: "fully-seasoned-pickup-load", name: "Fully Seasoned Pickup Load — Softwood", price_pence: 17000, size_label: null, active: true },
     {
       id: "fully-seasoned-pickup-hardwood",
       name: "Fully Seasoned Pickup Load — Hardwood",
-      price_pence: 18000,
+      price_pence: 19000,
       size_label: null,
       active: true,
     },
-    { id: "fully-seasoned-bulk-softwood", name: "Fully Seasoned Bulk Bag — Softwood", price_pence: 11000, size_label: null, active: true },
-    { id: "fully-seasoned-bulk-bag", name: "Fully Seasoned Bulk Bag — Hardwood", price_pence: 13000, size_label: null, active: true },
+    { id: "fully-seasoned-bulk-softwood", name: "Fully Seasoned Bulk Bag — Softwood", price_pence: 11500, size_label: null, active: true },
+    { id: "fully-seasoned-bulk-bag", name: "Fully Seasoned Bulk Bag — Hardwood", price_pence: 13500, size_label: null, active: true },
     { id: "pickup-load", name: "Part-Seasoned Pickup Load — Softwood", price_pence: 9500, size_label: null, active: true },
     { id: "bulk-bag-of-logs", name: "Part-Seasoned Bulk Bag — Softwood", price_pence: 6500, size_label: null, active: true },
     { id: "seasoned-firewood", name: "Seasoned Firewood", price_pence: 1000, size_label: null, active: true },
@@ -45,8 +45,8 @@ test("shop cards: name, size, price per unit, delivery wording", async ({ page }
   const cards = page.locator("article");
   await expect(cards).toHaveCount(7);
   const expectations = [
-    ["Fully Seasoned Pickup Loads", null, "£150", "per load"],
-    ["Fully Seasoned Bulk Bags", null, "£110", "per bag"],
+    ["Fully Seasoned Pickup Loads", null, "£170", "per load"],
+    ["Fully Seasoned Bulk Bags", null, "£115", "per bag"],
     ["Part-Seasoned Pickup Loads", null, "£95", "per load"],
     ["Part-Seasoned Bulk Bags", null, "£65", "per bag"],
     ["Seasoned Firewood", null, "£10", "per bag"],
@@ -166,16 +166,16 @@ test("Part-seasoned pickup card: softwood only, £95 per load, no bulk-bag equiv
   noErrors();
 });
 
-test("selecting hardwood prices the fully seasoned pickup at £180, not the softwood price", async ({ page }) => {
+test("selecting hardwood prices the fully seasoned pickup at £190, not the softwood price", async ({ page }) => {
   const noErrors = trackErrors(page);
   await page.goto("/shop");
   const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Fully Seasoned Pickup Loads", exact: true }) });
   await expect(card.getByRole("radio", { name: /^Softwood/ })).toBeChecked();
-  await expect(card.getByText("£150", { exact: true }).first()).toBeVisible();
+  await expect(card.getByText("£170", { exact: true }).first()).toBeVisible();
   await card.getByRole("radio", { name: /^Hardwood/ }).click();
   await expect(card.getByRole("radio", { name: /^Hardwood/ })).toBeChecked();
-  await expect(card.getByText("£180", { exact: true }).first()).toBeVisible();
-  await expect(card.getByText("1 × £180 = £180")).toBeVisible();
+  await expect(card.getByText("£190", { exact: true }).first()).toBeVisible();
+  await expect(card.getByText("1 × £190 = £190")).toBeVisible();
   await expect(card.getByText("Best value")).toBeVisible();
   await expect(card.getByText(/fully seasoned hardwood/i)).toBeVisible();
   await card.getByRole("button", { name: /Add to basket Fully Seasoned Pickup Load — Hardwood/ }).click();
@@ -184,8 +184,8 @@ test("selecting hardwood prices the fully seasoned pickup at £180, not the soft
   expect(JSON.parse(stored!)).toEqual({ "fully-seasoned-pickup-hardwood": 1 });
   await page.goto("/basket");
   await expect(page.getByText("Fully Seasoned Pickup Load — Hardwood")).toBeVisible();
-  await expect(page.getByText("1 × £180.00 = £180.00")).toBeVisible();
-  await expect(page.getByText("£150")).toHaveCount(0);
+  await expect(page.getByText("1 × £190.00 = £190.00")).toBeVisible();
+  await expect(page.getByText("£170")).toHaveCount(0);
   noErrors();
 });
 
@@ -262,5 +262,5 @@ test("no stale prices on any public page: no £3 kindling or £4 road salt, only
   }
   await page.goto("/shop");
   const prices = await page.locator("article").evaluateAll((els) => els.map((e) => e.querySelector("p.flex .label")!.textContent));
-  expect(prices).toEqual(["£150", "£110", "£95", "£65", "£10", "£7", "£5"]);
+  expect(prices).toEqual(["£170", "£115", "£95", "£65", "£10", "£7", "£5"]);
 });

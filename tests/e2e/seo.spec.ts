@@ -32,10 +32,10 @@ test("LocalBusiness structured data uses only real business facts", async ({ pag
   expect(ld.email).toBe("timberflame84@gmail.com");
   expect(ld.address).toEqual({ "@type": "PostalAddress", addressLocality: "Crieff", addressRegion: "Perthshire", addressCountry: "GB" });
   expect(ld.hasOfferCatalog.itemListElement.map((o: { price: string }) => o.price)).toEqual([
-    "150.00",
-    "180.00",
-    "110.00",
-    "130.00",
+    "170.00",
+    "190.00",
+    "115.00",
+    "135.00",
     "95.00",
     "65.00",
     "10.00",

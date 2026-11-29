@@ -22,10 +22,10 @@ test("catalogue is the nine current products, fully seasoned options first", () 
   assert.deepEqual(
     DEFAULT_PRODUCTS.map((p) => [p.id, p.name, p.pricePence, p.unitLabel, p.sizeLabel, p.active]),
     [
-      ["fully-seasoned-pickup-load", "Fully Seasoned Pickup Load — Softwood", 15000, "per load", null, true],
-      ["fully-seasoned-pickup-hardwood", "Fully Seasoned Pickup Load — Hardwood", 18000, "per load", null, true],
-      ["fully-seasoned-bulk-softwood", "Fully Seasoned Bulk Bag — Softwood", 11000, "per bag", null, true],
-      ["fully-seasoned-bulk-bag", "Fully Seasoned Bulk Bag — Hardwood", 13000, "per bag", null, true],
+      ["fully-seasoned-pickup-load", "Fully Seasoned Pickup Load — Softwood", 17000, "per load", null, true],
+      ["fully-seasoned-pickup-hardwood", "Fully Seasoned Pickup Load — Hardwood", 19000, "per load", null, true],
+      ["fully-seasoned-bulk-softwood", "Fully Seasoned Bulk Bag — Softwood", 11500, "per bag", null, true],
+      ["fully-seasoned-bulk-bag", "Fully Seasoned Bulk Bag — Hardwood", 13500, "per bag", null, true],
       ["pickup-load", "Part-Seasoned Pickup Load — Softwood", 9500, "per load", null, true],
       ["bulk-bag-of-logs", "Part-Seasoned Bulk Bag — Softwood", 6500, "per bag", null, true],
       ["seasoned-firewood", "Seasoned Firewood", 1000, "per bag", null, true],
@@ -94,17 +94,17 @@ test("old honesty-stand prices are not in current source, seed data or migration
   assert.deepEqual(bad, []);
 });
 
-test("fully seasoned pickup is softwood at £150 and hardwood at £180, same photo, no bag-equivalent claim", () => {
+test("fully seasoned pickup is softwood at £170 and hardwood at £190, same photo, no bag-equivalent claim", () => {
   const part = DEFAULT_PRODUCTS.find((x) => x.id === "pickup-load")!;
   const soft = DEFAULT_PRODUCTS.find((x) => x.id === "fully-seasoned-pickup-load")!;
   const hard = DEFAULT_PRODUCTS.find((x) => x.id === "fully-seasoned-pickup-hardwood")!;
   assert.equal(soft.name, "Fully Seasoned Pickup Load — Softwood");
-  assert.equal(soft.pricePence, 15000);
-  assert.equal(formatPence(soft.pricePence), "£150.00");
-  assert.equal(formatPence(total(["fully-seasoned-pickup-load", 1])), "£150.00");
-  assert.equal(hard.pricePence, 18000);
-  assert.equal(formatPence(total(["fully-seasoned-pickup-hardwood", 1])), "£180.00");
-  assert.equal(formatPence(total(["fully-seasoned-pickup-hardwood", 2])), "£360.00");
+  assert.equal(soft.pricePence, 17000);
+  assert.equal(formatPence(soft.pricePence), "£170.00");
+  assert.equal(formatPence(total(["fully-seasoned-pickup-load", 1])), "£170.00");
+  assert.equal(hard.pricePence, 19000);
+  assert.equal(formatPence(total(["fully-seasoned-pickup-hardwood", 1])), "£190.00");
+  assert.equal(formatPence(total(["fully-seasoned-pickup-hardwood", 2])), "£380.00");
   assert.equal(soft.unitLabel, "per load");
   assert.equal(hard.unitLabel, "per load");
   assert.equal(soft.image, part.image);
@@ -159,13 +159,13 @@ test("bulk bags are softwood and hardwood when fully seasoned, and part-seasoned
   assert.equal(part.active, true);
   assert.match(part.shortDescription, /part-seasoned softwood/i);
   assert.match(part.shortDescription, /bulk bag/i);
-  assert.equal(soft.pricePence, 11000);
-  assert.equal(formatPence(total(["fully-seasoned-bulk-softwood", 1])), "£110.00");
+  assert.equal(soft.pricePence, 11500);
+  assert.equal(formatPence(total(["fully-seasoned-bulk-softwood", 1])), "£115.00");
   assert.match(soft.shortDescription, /fully seasoned softwood/i);
   assert.equal(hard.name, "Fully Seasoned Bulk Bag — Hardwood");
-  assert.equal(hard.pricePence, 13000);
-  assert.equal(formatPence(hard.pricePence), "£130.00");
-  assert.equal(formatPence(total(["fully-seasoned-bulk-bag", 1])), "£130.00");
+  assert.equal(hard.pricePence, 13500);
+  assert.equal(formatPence(hard.pricePence), "£135.00");
+  assert.equal(formatPence(total(["fully-seasoned-bulk-bag", 1])), "£135.00");
   assert.equal(soft.image, part.image);
   assert.equal(hard.image, part.image);
   assert.equal(hard.unitLabel, "per bag");
@@ -235,10 +235,10 @@ test("shop groups fully seasoned above part-seasoned, with the six prices on the
     [
       [
         "Fully Seasoned Pickup Loads",
-        ["Softwood", "fully-seasoned-pickup-load", 15000],
-        ["Hardwood", "fully-seasoned-pickup-hardwood", 18000],
+        ["Softwood", "fully-seasoned-pickup-load", 17000],
+        ["Hardwood", "fully-seasoned-pickup-hardwood", 19000],
       ],
-      ["Fully Seasoned Bulk Bags", ["Softwood", "fully-seasoned-bulk-softwood", 11000], ["Hardwood", "fully-seasoned-bulk-bag", 13000]],
+      ["Fully Seasoned Bulk Bags", ["Softwood", "fully-seasoned-bulk-softwood", 11500], ["Hardwood", "fully-seasoned-bulk-bag", 13500]],
       ["Part-Seasoned Pickup Loads", ["Part-seasoned softwood", "pickup-load", 9500]],
       ["Part-Seasoned Bulk Bags", ["Part-seasoned softwood", "bulk-bag-of-logs", 6500]],
     ],
@@ -284,10 +284,10 @@ test("migration 0010 sets the six wood options without deleting products or imag
   assert.match(sql, /'Fully Seasoned Bulk Bag — Hardwood'/);
   assert.match(sql, /'Part-Seasoned Pickup Load — Softwood'/);
   assert.match(sql, /'Part-Seasoned Bulk Bag — Softwood'/);
-  assert.match(sql, /15000/);
-  assert.match(sql, /18000/);
-  assert.match(sql, /11000/);
-  assert.match(sql, /13000/);
+  assert.match(sql, /17000/);
+  assert.match(sql, /19000/);
+  assert.match(sql, /11500/);
+  assert.match(sql, /13500/);
   assert.match(sql, /9500/);
   assert.match(sql, /6500/);
   assert.match(sql, /'fully-seasoned-pickup-hardwood'/);
