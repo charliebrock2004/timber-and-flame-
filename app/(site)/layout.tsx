@@ -1,7 +1,6 @@
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MobileActionBar } from "@/components/mobile-action-bar";
-import { GameLauncher } from "@/components/game/game-launcher";
 import { getActiveProducts, getSettings, type PublicSettings } from "@/lib/catalog";
 import { jsonLdScript, localBusinessJsonLd } from "@/lib/seo";
 import { DEFAULT_SETTINGS } from "@/config/business";
@@ -32,7 +31,6 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Footer settings={settings} />
-      <GameLauncher />
       <MobileActionBar phoneE164={settings.phoneE164} phoneDisplay={settings.phoneDisplay} prices={prices} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(localBusinessJsonLd(settings, products)) }} />
     </>
