@@ -6,10 +6,17 @@ import { ProductVisual } from "./product-visual";
 import { QuantityStepper } from "./quantity-stepper";
 import { CheckIcon, TruckIcon } from "./icons";
 import { basket, useBasket } from "./cart/cart-store";
-import { formatPenceShort } from "@/lib/money";
+import { formatPence, formatPenceShort } from "@/lib/money";
+import { usePromoActive } from "./promo/promo-clock";
+import type { PublicProduct } from "@/lib/catalog";
 import { DELIVERY_COPY } from "@/config/business";
 import { BEST_VALUE_PRODUCT_IDS } from "@/config/catalog";
 import type { FirewoodOption } from "@/lib/firewood-groups";
+
+/** The price to charge/show now: promotional inside the window (qualifying products only), else the normal price. */
+function unitPrice(p: PublicProduct, promoActive: boolean) {
+  return promoActive && p.promoPricePence !== null ? p.promoPricePence : p.pricePence;
+}
 
 const STRIPE: Record<string, string> = {
   green: "bg-moss",
@@ -38,10 +45,13 @@ export function FirewoodGroupCard({
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const basketState = useBasket();
+  const promoActive = usePromoActive();
   const selected = options.find((o) => o.product.id === selectedId) ?? options[0];
   if (!selected) return null;
 
   const product = selected.product;
+  const price = unitPrice(product, promoActive);
+  const onOffer = promoActive && product.promoPricePence !== null;
   const inBasket = basketState[product.id] ?? 0;
   const Title = titleAs;
 
@@ -76,7 +86,7 @@ export function FirewoodGroupCard({
         <div role="radiogroup" aria-label={`${name} wood type`} className={`mt-4 grid gap-2 ${options.length > 1 ? "sm:grid-cols-2" : ""}`}>
           {options.map((option) => {
             const on = option.product.id === product.id;
-            const price = formatPenceShort(option.product.pricePence);
+            const optionPrice = formatPenceShort(unitPrice(option.product, promoActive));
             return (
               <button
                 key={option.product.id}
@@ -89,16 +99,30 @@ export function FirewoodGroupCard({
                 }`}
               >
                 <span className="label text-base leading-tight font-semibold">{option.label}</span>
-                <span className="label text-lg font-semibold">{price}</span>
+                <span className="label text-lg font-semibold">{optionPrice}</span>
               </button>
             );
           })}
         </div>
 
-        <p className="mt-3 flex items-baseline gap-2" aria-live="polite">
-          <span className="label text-ink text-5xl leading-none font-semibold">{formatPenceShort(product.pricePence)}</span>
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-2" aria-live="polite">
+          {onOffer && (
+            <span className="label text-ink-soft text-2xl font-semibold line-through decoration-2">
+              <span className="sr-only">Was </span>
+              {formatPence(product.pricePence)}
+            </span>
+          )}
+          <span className={`label text-5xl leading-none font-semibold ${onOffer ? "text-ember-700" : "text-ink"}`}>
+            {onOffer && <span className="sr-only">Now </span>}
+            {onOffer ? formatPence(price) : formatPenceShort(price)}
+          </span>
           <span className="label text-ink text-xl font-semibold">{product.unitLabel}</span>
         </p>
+        {onOffer && (
+          <p className="label bg-amber/15 text-ember-800 mt-2 inline-block rounded px-2 py-1 text-sm font-semibold tracking-wide uppercase">
+            5% off – save {formatPence(product.pricePence - price)}
+          </p>
+        )}
         <p className="text-moss mt-2 flex items-center gap-2 font-semibold">
           <TruckIcon className="h-5 w-5 shrink-0" /> {DELIVERY_COPY.short}
         </p>
@@ -109,7 +133,7 @@ export function FirewoodGroupCard({
         <div className="border-ink/10 mt-4 flex flex-wrap items-center gap-3 border-t pt-4">
           <QuantityStepper value={qty} onChange={setQty} label={product.name} />
           <p className="label text-ink text-lg" aria-live="polite">
-            {qty} × {formatPenceShort(product.pricePence)} = <strong>{formatPenceShort(product.pricePence * qty)}</strong>
+            {qty} × {formatPenceShort(price)} = <strong>{formatPenceShort(price * qty)}</strong>
           </p>
         </div>
         <button

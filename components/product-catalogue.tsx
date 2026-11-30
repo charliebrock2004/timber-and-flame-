@@ -23,7 +23,7 @@ export function ProductCatalogue({ products, level = 2 }: { products: PublicProd
             aria-labelledby={`${section.id}-heading`}
             className={part ? "border-amber bg-cream-200/70 rounded-2xl border-2 p-4 md:p-6" : undefined}
           >
-            <Section id={`${section.id}-heading`} className="label text-ink text-3xl font-semibold tracking-wide md:text-4xl">
+            <Section id={`${section.id}-heading`} className="label text-ink scroll-mt-28 text-3xl font-semibold tracking-wide md:text-4xl">
               {section.heading}
             </Section>
             <p className={`mt-2 max-w-2xl ${part ? "text-ink font-semibold" : "text-ink-soft"}`}>{section.note}</p>

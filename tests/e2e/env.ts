@@ -47,5 +47,9 @@ export function serverEnv(databaseUrl: string): Record<string, string> {
     STRIPE_SECRET_KEY: "",
     STRIPE_WEBHOOK_SECRET: "",
     CHECKOUT_RATE_LIMIT: "1000",
+    // The promotion window is fixed for the suite: expired by default (so the normal-price tests are
+    // valid and expiry is exercised); E2E_PROMO=1 runs promo.spec.ts against an open window.
+    NEXT_PUBLIC_PROMO_STARTS_AT: "2020-01-01T00:00:00Z",
+    NEXT_PUBLIC_PROMO_ENDS_AT: process.env.E2E_PROMO ? "2099-01-01T00:00:00Z" : "2020-01-03T00:00:00Z",
   };
 }

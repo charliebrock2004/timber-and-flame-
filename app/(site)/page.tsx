@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { openGraphFor } from "@/lib/seo";
 import standWide from "@/public/images/stand-wide.jpg";
 import { Logo } from "@/components/logo";
+import { PromoBanner } from "@/components/promo/promo-banner";
 import { ProductCatalogue } from "@/components/product-catalogue";
 import { DeliveryCards, Eyebrow, FinalCta, HonestyStandSection } from "@/components/sections";
 import { FlameIcon, PhoneIcon, PinIcon, TagIcon, TruckIcon } from "@/components/icons";
@@ -44,6 +45,9 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* LIMITED-TIME OFFER (renders nothing outside its window) */}
+      <PromoBanner />
+
       {/* HERO */}
       <section className="slats text-cream-100 relative overflow-hidden">
         <div className="container-site grid items-center gap-10 py-7 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:py-20">

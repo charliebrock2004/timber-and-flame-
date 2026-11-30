@@ -5,6 +5,7 @@ import { db, schema } from "./db";
 import { buildQuote, findZone, normalisePostcode } from "./delivery";
 import type { CheckoutInput } from "./validation";
 import type { OrderWithItems } from "@/db/schema";
+import { effectivePricePence } from "./promotion";
 import { sendCustomerConfirmation, sendOwnerNotification } from "./email";
 
 export class CheckoutError extends Error {
@@ -79,7 +80,10 @@ export async function createOrder(input: CheckoutInput, opts: { stripeAvailable:
     throw new CheckoutError("Online ordering is paused at the moment — please give us a call to order.", "form");
   }
 
-  const quote = buildQuote(input.items, products, deliveryChargePence);
+  // Normal prices stay in the database; a running promotion is applied here, on the server, so the charge always matches.
+  const now = Date.now();
+  const priced = products.map((p) => ({ ...p, pricePence: effectivePricePence(p.id, p.pricePence, now) }));
+  const quote = buildQuote(input.items, priced, deliveryChargePence);
   if (quote.subtotalPence <= 0) throw new CheckoutError("Your basket is empty", "items");
 
   const isDelivery = input.fulfilment === "DELIVERY";

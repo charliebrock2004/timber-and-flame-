@@ -153,3 +153,7 @@ db/                Drizzle schema, migrations, seed
 lib/               pricing/delivery logic, orders, auth, email, stripe, SEO
 public/images/     brand assets cut from the supplied photos
 ```
+
+## Limited-time promotion
+
+`config/promotion.ts` is the one place a campaign is set: a fixed start (`startsAt`, UTC), a 48-hour window, the discount (5%) and the exact product ids it applies to (the four fully seasoned products; part-seasoned are not listed). It is a temporary override — normal prices in the database and `config/catalog.ts` are never changed. The server applies it to every order (`lib/orders.ts`) and to the basket/checkout (`lib/catalog.ts`), so the amount shown is the amount charged; after the end time everything returns to normal automatically and the homepage banner disappears. For a new campaign change `startsAt`, the discount and product ids, then redeploy. Tests: `tests/unit/promotion.test.ts`; `E2E_PROMO=1 npm run test:e2e -- promo.spec.ts --project desktop` runs the browser checks against an open window (the default e2e suite runs against an expired one).

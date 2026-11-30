@@ -1,6 +1,8 @@
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MobileActionBar } from "@/components/mobile-action-bar";
+import { PromoProvider } from "@/components/promo/promo-clock";
+import { serverNowMs } from "@/lib/promotion";
 import { getActiveProducts, getSettings, type PublicSettings } from "@/lib/catalog";
 import { jsonLdScript, localBusinessJsonLd } from "@/lib/seo";
 import { DEFAULT_SETTINGS } from "@/config/business";
@@ -15,8 +17,10 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const products = p.status === "fulfilled" ? p.value : [];
   const prices = p.status === "fulfilled" ? Object.fromEntries(products.map((x) => [x.id, x.pricePence])) : null;
 
+  const promoPrices = Object.fromEntries(products.flatMap((x) => (x.promoPricePence === null ? [] : [[x.id, x.promoPricePence]])));
+
   return (
-    <>
+    <PromoProvider serverNow={serverNowMs()}>
       <a
         href="#main"
         className="bg-cream-50 text-ink sr-only z-50 rounded px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -31,8 +35,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Footer settings={settings} />
-      <MobileActionBar phoneE164={settings.phoneE164} phoneDisplay={settings.phoneDisplay} prices={prices} />
+      <MobileActionBar phoneE164={settings.phoneE164} phoneDisplay={settings.phoneDisplay} prices={prices} promoPrices={promoPrices} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(localBusinessJsonLd(settings, products)) }} />
-    </>
+    </PromoProvider>
   );
 }

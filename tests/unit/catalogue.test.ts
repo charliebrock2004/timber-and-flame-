@@ -221,6 +221,7 @@ test("shop groups fully seasoned above part-seasoned, with the six prices on the
     unitLabel: p.unitLabel,
     sizeLabel: p.sizeLabel,
     pricePence: p.pricePence,
+    promoPricePence: null,
     image: p.image,
     visual: p.visual,
     accent: p.accent,

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "./db";
 import type { ZoneRule } from "./delivery";
+import { effectivePricePence, isPromoUpcomingOrActive, promoPricePence } from "./promotion";
 
 export type PublicProduct = {
   id: string;
@@ -10,7 +11,10 @@ export type PublicProduct = {
   shortDescription: string;
   unitLabel: string;
   sizeLabel: string | null;
+  /** Normal price. Never altered by a promotion. */
   pricePence: number;
+  /** Promotional price for a qualifying product while a promotion is still to run / running (shown only inside its window), else null. */
+  promoPricePence: number | null;
   image: string | null;
   visual: string;
   accent: string;
@@ -57,9 +61,9 @@ async function read<T>(what: string, q: () => Promise<T>): Promise<T> {
   }
 }
 
-function loadProducts(): Promise<PublicProduct[]> {
+async function loadProducts(): Promise<PublicProduct[]> {
   const p = schema.products;
-  return read("products", () =>
+  const rows = await read("products", () =>
     db
       .select({
         id: p.id,
@@ -76,6 +80,8 @@ function loadProducts(): Promise<PublicProduct[]> {
       .where(eq(p.active, true))
       .orderBy(asc(p.sortOrder)),
   );
+  const upcoming = isPromoUpcomingOrActive(Date.now());
+  return rows.map((r) => ({ ...r, promoPricePence: upcoming ? promoPricePence(r.id, r.pricePence) : null }));
 }
 
 function loadZones(): Promise<ZoneRule[]> {
@@ -109,5 +115,11 @@ export const getSettings = cache(loadSettings);
  */
 export async function getLiveCatalog(): Promise<{ products: PublicProduct[]; zones: ZoneRule[]; settings: PublicSettings }> {
   const [products, zones, settings] = await Promise.all([getActiveProducts(), getDeliveryZones(), getSettings()]);
-  return { products, zones, settings };
+  // Basket and checkout are rendered per request, so price them exactly as an order would be right now.
+  const now = Date.now();
+  return {
+    products: products.map((p) => ({ ...p, pricePence: effectivePricePence(p.id, p.pricePence, now), promoPricePence: null })),
+    zones,
+    settings,
+  };
 }
